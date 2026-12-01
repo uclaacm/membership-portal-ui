@@ -1,3 +1,5 @@
+@use "@/styles/rsvp";
+
 // The calendar view: month grid plus the day panel beside it.
 //
 // Tokens are the page's own — no new palette. Primary rgb(59,89,237), rule #eeeeee,
@@ -360,6 +362,10 @@
     background: #f2f2f2;
     color: rgba(0, 0, 0, 0.75);
   }
+
+  @include rsvp.closed;
+  // Cancels the pill's hover fade.
+  &.is-closed:hover { opacity: 1; }
 }
 
 // ── Mobile ────────────────────────────────────────────────────────────────────

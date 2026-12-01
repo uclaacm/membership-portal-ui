@@ -1,0 +1,9 @@
+// RSVP pill once the event has started. Include after the pill's colour variants so it wins.
+@mixin closed {
+  &.is-closed,
+  &.is-closed:hover {
+    background: #e6e6e6;
+    color: rgba(0, 0, 0, 0.4);
+    cursor: not-allowed;
+  }
+}
