@@ -1,3 +1,5 @@
+@use "@/styles/rsvp";
+
 // The calendar view: month grid plus the day panel beside it.
 //
 // Tokens are the page's own — no new palette. Primary rgb(59,89,237), rule #eeeeee,
@@ -351,15 +353,13 @@
     color: #fff;
   }
 
-  &.is-going {
-    background: rgba(52, 220, 106, 0.18);
-    color: #248a45;
-  }
-
   &.is-staff {
     background: #f2f2f2;
     color: rgba(0, 0, 0, 0.75);
   }
+
+  @include rsvp.going;
+  @include rsvp.closed;
 }
 
 // ── Mobile ────────────────────────────────────────────────────────────────────

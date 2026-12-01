@@ -4,6 +4,7 @@ import { useState } from 'react';
 import PropTypes from 'prop-types';
 import moment from 'moment';
 import useCommitteeDirectory from '@/lib/hooks/useCommitteeDirectory';
+import RsvpButton from '@/components/RsvpButton';
 import './style.scss';
 
 /**
@@ -146,13 +147,7 @@ export default function EventCard({
                   RSVP
                 </a>
               ) : onRsvp && (
-                <button
-                  type="button"
-                  className={`event-card__pill-btn ${going ? 'is-going' : 'is-rsvp'}`}
-                  onClick={() => onRsvp(event)}
-                >
-                  {going ? 'Going' : 'RSVP'}
-                </button>
+                <RsvpButton className="event-card__pill-btn" event={event} going={going} onRsvp={onRsvp} />
               )
             )}
           </div>

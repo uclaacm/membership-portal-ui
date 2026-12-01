@@ -1,3 +1,5 @@
+@use "@/styles/rsvp";
+
 // The shared event card. One implementation for both the events page and the home
 // dashboard — the cover is driven by the artwork's own aspect ratio, so a card is the same
 // shape wherever it lands and only its column width differs. Replaces the three divergent
@@ -211,8 +213,6 @@
     &:hover { background: rgb(47, 70, 188); }
   }
 
-  &.is-going {
-    background: rgba(52, 220, 106, 0.18);
-    color: #248a45;
-  }
+  @include rsvp.going;
+  @include rsvp.closed;
 }
