@@ -204,11 +204,7 @@
     border: none;
     font-family: "Lato", sans-serif;
 
-    &.is-going {
-      background: rgba(52, 220, 106, 0.18);
-      color: #248a45;
-    }
-
+    @include rsvp.going;
     @include rsvp.closed;
   }
 }

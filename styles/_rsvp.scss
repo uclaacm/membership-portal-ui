@@ -1,9 +1,19 @@
-// RSVP pill once the event has started. Include after the pill's colour variants so it wins.
+@use "vars";
+
+// Shared RSVP pill states (see components/RsvpButton). Include after the host's own colours.
+@mixin going {
+  &.is-going {
+    background: rgba(52, 220, 106, 0.18);
+    color: vars.$dark-green;
+  }
+}
+
 @mixin closed {
   &.is-closed,
   &.is-closed:hover {
     background: #e6e6e6;
     color: rgba(0, 0, 0, 0.4);
     cursor: not-allowed;
+    opacity: 1; // cancels hosts' hover fade
   }
 }

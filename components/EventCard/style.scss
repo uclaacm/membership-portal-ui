@@ -213,10 +213,6 @@
     &:hover { background: rgb(47, 70, 188); }
   }
 
-  &.is-going {
-    background: rgba(52, 220, 106, 0.18);
-    color: #248a45;
-  }
-
+  @include rsvp.going;
   @include rsvp.closed;
 }

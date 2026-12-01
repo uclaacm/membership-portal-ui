@@ -353,19 +353,13 @@
     color: #fff;
   }
 
-  &.is-going {
-    background: rgba(52, 220, 106, 0.18);
-    color: #248a45;
-  }
-
   &.is-staff {
     background: #f2f2f2;
     color: rgba(0, 0, 0, 0.75);
   }
 
+  @include rsvp.going;
   @include rsvp.closed;
-  // Cancels the pill's hover fade.
-  &.is-closed:hover { opacity: 1; }
 }
 
 // ── Mobile ────────────────────────────────────────────────────────────────────
