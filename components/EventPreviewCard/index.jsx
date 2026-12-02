@@ -4,6 +4,7 @@ import { useState } from 'react';
 import PropTypes from 'prop-types';
 import moment from 'moment';
 import useCommitteeDirectory from '@/lib/hooks/useCommitteeDirectory';
+import RsvpButton from '@/components/RsvpButton';
 import './style.scss';
 
 /**
@@ -83,17 +84,7 @@ export default function EventPreviewCard({
       <div className="preview-rsvp-pill is-code" title="Attendance code">{event.attendanceCode}</div>
     ) : null;
   } else if (onRsvp) {
-    pill = (
-      <button
-        type="button"
-        className="preview-rsvp-pill"
-        // The card flips on click, so the button must not bubble into it.
-        onClick={(e) => { e.stopPropagation(); onRsvp(event); }}
-        style={going ? { background: 'rgba(52,220,106,0.18)', color: '#248a45' } : undefined}
-      >
-        {going ? 'Going' : 'RSVP'}
-      </button>
-    );
+    pill = <RsvpButton className="preview-rsvp-pill" event={event} going={going} onRsvp={onRsvp} />;
   }
 
   const card = (

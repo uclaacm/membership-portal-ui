@@ -4,6 +4,7 @@ import { useState } from 'react';
 import PropTypes from 'prop-types';
 import moment from 'moment';
 import EventPreviewCard from '@/components/EventPreviewCard';
+import RsvpButton from '@/components/RsvpButton';
 import useCommitteeDirectory from '@/lib/hooks/useCommitteeDirectory';
 
 /**
@@ -37,24 +38,6 @@ Cover.propTypes = {
   event: PropTypes.object.isRequired,
   banner: PropTypes.string,
   className: PropTypes.string.isRequired,
-};
-
-function RsvpButton({ going, onToggle, inCard = false }) {
-  return (
-    <button
-      type="button"
-      className={`dash-rsvp ${inCard ? 'in-card' : ''} ${going ? 'is-going' : ''}`}
-      onClick={onToggle}
-    >
-      {going ? 'Going' : 'RSVP'}
-    </button>
-  );
-}
-
-RsvpButton.propTypes = {
-  going: PropTypes.bool.isRequired,
-  onToggle: PropTypes.func.isRequired,
-  inCard: PropTypes.bool,
 };
 
 /**
@@ -129,10 +112,7 @@ export default function FeaturedEvents({
             </div>
             <div className="dash-event-rowright">
               <span className="dash-event-rowpts">{event.attendancePoints ?? 0} pts</span>
-              <RsvpButton
-                going={!!rsvped[event.uuid]}
-                onToggle={() => onToggleRsvp(event)}
-              />
+              <RsvpButton className="dash-rsvp" event={event} going={!!rsvped[event.uuid]} onRsvp={onToggleRsvp} />
             </div>
           </article>
         ))}

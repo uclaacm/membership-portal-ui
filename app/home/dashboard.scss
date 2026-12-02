@@ -1,4 +1,5 @@
 @use "@/styles/modal";
+@use "@/styles/rsvp";
 @use "../../styles/vars";
 
 // Tokens for the dashboard. Everything already in styles/vars.scss is referenced from there;
@@ -14,7 +15,6 @@ $d-chip: #f2f2f2;
 $d-muted: #979797;
 $d-ellipsis: #c4c4c4;
 $d-success: #248a45;
-$d-success-wash: rgba(52, 220, 106, 0.18);
 $d-progress-end: #34dc6a;
 
 $d-strong: rgba(0, 0, 0, 0.85);
@@ -481,8 +481,7 @@ $d-card-height: 244px;
   white-space: nowrap;
 }
 
-// Base button only. `margin-top: auto` belongs to the card variant — applied here it also
-// hit the compact rows, where the button sits in a centred row and has nothing to push off.
+// RSVP button in the compact "Also coming up" rows.
 .dash-rsvp {
   border: none;
   border-radius: 999px;
@@ -498,17 +497,8 @@ $d-card-height: 244px;
     opacity: 0.85;
   }
 
-  &.is-going {
-    background: $d-success-wash;
-    color: $d-success;
-  }
-
-  // In the card the button is pushed to the bottom of the body and hugs the left edge.
-  &.in-card {
-    margin-top: auto;
-    align-self: flex-start;
-    padding: 8px 18px;
-  }
+  @include rsvp.going;
+  @include rsvp.closed;
 }
 
 .dash-events-divider {

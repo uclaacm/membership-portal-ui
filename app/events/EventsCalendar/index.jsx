@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import moment from 'moment';
 import useCommitteeDirectory from '@/lib/hooks/useCommitteeDirectory';
+import RsvpButton from '@/components/RsvpButton';
 import './style.scss';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -272,14 +273,8 @@ export default function EventsCalendar({
                     >
                       RSVP
                     </a>
-                  ) : (
-                    <button
-                      type="button"
-                      className={`events-calendar__pill ${going ? 'is-going' : 'is-rsvp'}`}
-                      onClick={() => onRsvp(event)}
-                    >
-                      {going ? 'Going' : 'RSVP'}
-                    </button>
+                  ) : onRsvp && (
+                    <RsvpButton className="events-calendar__pill" event={event} going={going} onRsvp={onRsvp} />
                   )}
                 </div>
               </div>
