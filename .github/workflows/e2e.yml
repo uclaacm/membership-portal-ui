@@ -1,24 +1,25 @@
 name: E2E Tests
 on:
-  pull_request:
-  push:
-    branches: [main]
+  # Run by ci.yml on every PR and push to main.
+  workflow_call:
+    inputs:
+      backend-ref:
+        description: membership-portal branch or commit to test against
+        type: string
+        default: main
+  # Run by hand from the Actions tab, e.g. against a backend branch.
   workflow_dispatch:
     inputs:
       backend-ref:
         description: membership-portal branch or commit to test against
         default: main
 
-# A newer push to the same branch or PR makes an older run pointless.
-concurrency:
-  group: e2e-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
 jobs:
   e2e:
+    name: playwright
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:

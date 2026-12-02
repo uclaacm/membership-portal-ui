@@ -1,0 +1,42 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A newer push to the same branch or PR makes an older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint
+    uses: ./.github/workflows/lint.yml
+
+  unit:
+    name: unit
+    uses: ./.github/workflows/unit.yml
+
+  component:
+    name: component
+    uses: ./.github/workflows/component.yml
+
+  e2e:
+    name: e2e
+    uses: ./.github/workflows/e2e.yml
+
+  # The one check to mark as required in branch protection. Adding or renaming a job above
+  # then doesn't need a settings change, only an edit to `needs` here.
+  ci:
+    name: all checks passed
+    if: ${{ always() }}
+    needs: [lint, unit, component, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any job failed or was cancelled
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+        run: exit 1
