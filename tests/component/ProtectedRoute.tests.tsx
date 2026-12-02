@@ -11,7 +11,10 @@ jest.mock("next/navigation", () => ({
   useRouter: () => ({ replace: mockReplace }),
 }));
 
-function renderAs({ isAdmin = false, isOfficer = false }, requiredRole) {
+type Roles = { isAdmin?: boolean; isOfficer?: boolean };
+type RequiredRole = "officer" | "admin";
+
+function renderAs({ isAdmin = false, isOfficer = false }: Roles, requiredRole: RequiredRole) {
   const store = createStore();
   store.set(isAdminAtom, isAdmin);
   store.set(isOfficerAtom, isOfficer);
@@ -27,11 +30,11 @@ function renderAs({ isAdmin = false, isOfficer = false }, requiredRole) {
 afterEach(() => mockReplace.mockReset());
 
 describe("ProtectedRoute", () => {
-  test.each([
-    ["an officer", { isOfficer: true }, "officer"],
-    ["an admin", { isAdmin: true }, "officer"],
-    ["an admin", { isAdmin: true }, "admin"],
-  ])("shows the page to %s when the %s role is required", async (_who, roles, requiredRole) => {
+  test.each<[string, RequiredRole, Roles]>([
+    ["an officer", "officer", { isOfficer: true }],
+    ["an admin", "officer", { isAdmin: true }],
+    ["an admin", "admin", { isAdmin: true }],
+  ])("shows the page to %s when the %s role is required", async (_who, requiredRole, roles) => {
     renderAs(roles, requiredRole);
     expect(await screen.findByText("secret page")).toBeTruthy();
     expect(mockReplace).not.toHaveBeenCalled();
