@@ -87,6 +87,10 @@ The real login is Google sign-in, which can't be automated. **Do not try to clic
   (usable for check-in), or pass `startDate`/`endDate` in the future for one to RSVP to. It is
   deleted automatically when the test ends. Use `unique("...")` for any names you type into
   forms. Don't rely on anything another test left behind.
+- When the flow under test *is* creating something through the UI (e.g. an admin adding an
+  event), `testData` doesn't know about it, so it would be left behind. Give it a `unique()`
+  name, and add a `TestData` method that finds it by that name through the API and deletes it in
+  `cleanup()`. Never leave UI-created data behind.
 - If a test needs a kind of data `testData` can't create yet, add a method to `TestData` in
   `tests/e2e/support/fixtures.ts` (calling the backend API, cleaning up in `cleanup()`), rather than
   setting it up by clicking through other pages.

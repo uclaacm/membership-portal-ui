@@ -24,9 +24,9 @@ playwright.config.ts     where tests live, the base URL, traces and screenshots
 
 ## One-time setup (per developer)
 
-1. Check out `membership-portal` next to `membership-portal-ui` (the stack builds both), on the
-   **`feat/testing`** branch until that branch is merged into `main`:
-   `git clone -b feat/testing https://github.com/uclaacm/membership-portal.git`.
+1. Check out `membership-portal` next to `membership-portal-ui` (the stack builds both), on
+   `main`: `git clone https://github.com/uclaacm/membership-portal.git`. The stack runs whatever
+   branch that folder has checked out, so switch it back to `main` before running the tests.
 2. Install Docker Desktop, and VS Code with GitHub Copilot. Copilot picks up the skills in
    `.github/skills/` on its own. Use Copilot Chat in **Agent** mode, so it can run terminal commands.
 3. In this repo: `npm ci` then `npx playwright install chromium`. `npm ci` also installs
