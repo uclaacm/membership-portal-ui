@@ -13,7 +13,14 @@ const config = [
     },
   },
   {
-    ignores: ['node_modules', '.next', 'build', 'dist', '.git', 'coverage']
+    // Playwright fixtures call `use()`, which the React hooks rule mistakes for a hook.
+    files: ['tests/e2e/**'],
+    rules: {
+      'react-hooks/rules-of-hooks': 'off',
+    },
+  },
+  {
+    ignores: ['node_modules', '.next', 'build', 'dist', '.git', 'coverage', 'tests/e2e/report', 'tests/e2e/test-results']
   }
 ];
 

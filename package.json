@@ -7,8 +7,15 @@
     "dev": "next dev -p 8000 -H 0.0.0.0",
     "build": "NODE_ENV=production next build",
     "start": "next start",
-    "test": "jest --config jest.config.json",
-    "lint": "eslint ."
+    "test": "jest --config jest.config.js",
+    "test:unit": "jest --config jest.config.js tests/unit",
+    "test:component": "jest --config jest.config.js --passWithNoTests tests/component",
+    "lint": "eslint .",
+    "e2e:up": "docker compose -f tests/e2e/docker-compose.yml up -d --build --wait",
+    "e2e:down": "docker compose -f tests/e2e/docker-compose.yml down -v",
+    "e2e:logs": "docker compose -f tests/e2e/docker-compose.yml logs -f backend ui",
+    "test:e2e": "playwright test",
+    "e2e:skills": "playwright-cli install --skills && node -e \"const fs=require('fs');fs.rmSync('.github/skills/playwright-cli',{recursive:true,force:true});fs.cpSync('.claude/skills/playwright-cli','.github/skills/playwright-cli',{recursive:true});fs.rmSync('.claude/skills/playwright-cli',{recursive:true,force:true});for(const d of ['.claude/skills','.claude']){try{fs.rmdirSync(d)}catch{}}\""
   },
   "repository": {
     "type": "git",
@@ -49,7 +56,11 @@
     "sass": "^1.97.3"
   },
   "devDependencies": {
+    "@playwright/cli": "0.1.22",
+    "@playwright/test": "1.64.1",
     "@tailwindcss/postcss": "^4",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.3.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^20",
     "@types/react": "^19.2.10",
@@ -60,7 +71,7 @@
     "eslint-config-next": "^16.2.4",
     "jest": "^30.2.0",
     "jest-environment-jsdom": "^30.2.0",
-    "playwright": "^1.62.1",
+    "playwright": "1.64.1",
     "prettier": "^3.6.2",
     "tailwindcss": "^4",
     "typescript": "^5"

@@ -1,0 +1,74 @@
+name: E2E Tests
+on:
+  # Run by ci.yml on every PR and push to main.
+  workflow_call:
+    inputs:
+      backend-ref:
+        description: membership-portal branch or commit to test against
+        type: string
+        default: main
+  # Run by hand from the Actions tab, e.g. against a backend branch.
+  workflow_dispatch:
+    inputs:
+      backend-ref:
+        description: membership-portal branch or commit to test against
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: membership-portal-ui
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: membership-portal-ui
+      - uses: actions/checkout@v4
+        with:
+          repository: uclaacm/membership-portal
+          ref: ${{ inputs.backend-ref || 'main' }}
+          path: membership-portal
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: membership-portal-ui/package-lock.json
+
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Start the e2e stack
+        run: npm run e2e:up
+
+      - name: Warm up the UI
+        run: node tests/e2e/stack/warm-up.mjs
+
+      - name: Run the e2e tests
+        run: npm run test:e2e
+
+      - name: Upload the report, screenshots and traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            membership-portal-ui/tests/e2e/report
+            membership-portal-ui/tests/e2e/test-results
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Show backend and UI logs
+        if: ${{ failure() }}
+        run: docker compose -f tests/e2e/docker-compose.yml logs --no-color --tail=300 backend ui
+
+      - name: Stop the e2e stack
+        if: ${{ always() }}
+        run: npm run e2e:down
