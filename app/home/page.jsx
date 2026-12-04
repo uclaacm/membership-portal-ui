@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useAtom, useAtomValue } from 'jotai';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import moment from 'moment';
 
 import { authUserProfileAtom, isAdminAtom, isOfficerAtom } from '@/lib/atoms';
@@ -51,6 +51,7 @@ const MODAL_BOARD = 100;
 
 export default function HomePage() {
   const userProfile = useAtomValue(authUserProfileAtom);
+  const setUserProfile = useSetAtom(authUserProfileAtom);
   const isAdmin = useAtomValue(isAdminAtom);
   const isOfficer = useAtomValue(isOfficerAtom);
 
@@ -172,7 +173,11 @@ export default function HomePage() {
 
   const handleCheckIn = async (code) => {
     const result = await checkIn(code);
-    if (result.success) await loadBoard(boardCount);
+    if (result.success) {
+      // The progress card reads the profile loaded at sign-in, so add the points here too.
+      setUserProfile((profile) => profile && { ...profile, points: (profile.points ?? 0) + (result.points ?? 0) });
+      await loadBoard(boardCount);
+    }
     return result;
   };
 

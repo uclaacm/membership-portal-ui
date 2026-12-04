@@ -3,7 +3,7 @@
 import DropdownSelect from '@/components/DropdownSelect';
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useAtom, useAtomValue } from 'jotai';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import moment from 'moment';
 import Topbar from '@/components/Topbar';
 import EventCard from '@/components/EventCard';
@@ -49,6 +49,7 @@ function EventsPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const userProfile = useAtomValue(authUserProfileAtom);
+  const setUserProfile = useSetAtom(authUserProfileAtom);
   const isAdmin = useAtomValue(isAdminAtom);
   const isOfficer = useAtomValue(isOfficerAtom);
   // The page is role-aware on its own, but the profile menu's view switch is shared chrome and
@@ -403,7 +404,14 @@ function EventsPageInner() {
       {checkInOpen && (
         <CheckInModal
           onClose={() => setCheckInOpen(false)}
-          onSubmit={async (code) => checkInAction(code)}
+          onSubmit={async (code) => {
+            const result = await checkInAction(code);
+            // Keep the signed-in profile's points current for pages that show them.
+            if (result.success) {
+              setUserProfile((profile) => profile && { ...profile, points: (profile.points ?? 0) + (result.points ?? 0) });
+            }
+            return result;
+          }}
         />
       )}
 

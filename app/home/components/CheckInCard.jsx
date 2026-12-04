@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 /**
@@ -17,6 +17,9 @@ export default function CheckInCard({ onCheckIn }) {
   const [code, setCode] = useState('');
   const [status, setStatus] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const clearTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(clearTimer.current), []);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -24,6 +27,8 @@ export default function CheckInCard({ onCheckIn }) {
 
     setSubmitting(true);
     setStatus(null);
+    // An earlier success message's timer would otherwise clear this attempt's message.
+    clearTimeout(clearTimer.current);
 
     const result = await onCheckIn(code.trim());
     setSubmitting(false);
@@ -31,7 +36,7 @@ export default function CheckInCard({ onCheckIn }) {
     if (result.success) {
       setCode('');
       setStatus({ ok: true, message: `Checked in — ${result.points ?? 0} points awarded.` });
-      setTimeout(() => setStatus(null), 5000);
+      clearTimer.current = setTimeout(() => setStatus(null), 5000);
     } else {
       setStatus({ ok: false, message: result.error || 'That code was not accepted.' });
     }
@@ -55,7 +60,7 @@ export default function CheckInCard({ onCheckIn }) {
       </form>
 
       {status && (
-        <p className={`dash-checkin-status ${status.ok ? 'ok' : 'error'}`}>{status.message}</p>
+        <p role={status.ok ? 'status' : 'alert'} className={`dash-checkin-status ${status.ok ? 'ok' : 'error'}`}>{status.message}</p>
       )}
     </section>
   );
