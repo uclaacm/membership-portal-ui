@@ -21,21 +21,23 @@ right now with a unique attendance code worth 10 points. Use that event only.
 The member is shared by every test and keeps the points from earlier runs, so never assert an exact
 total. Read the points before checking in and assert the difference.
 
-The progress card only updates after a reload, so read the points after reloading `/home`.
+Check the progress card right after checking in (it should update without a reload), then reload
+to confirm the server kept the points.
 
 #### 1.1. member-checks-in-with-correct-code
 
 **File:** `tests/e2e/check-in/check-in.spec.ts`
 
 **Steps:**
-  1. Open `/home` and note the points in the progress card.
+  1. Open `/home` with a fake clock installed and note the points in the progress card.
   2. Enter the event's attendance code in the check-in card and click Check in.
-    - expect: "Checked in — 10 points awarded." is shown.
+    - expect: The status "Checked in — 10 points awarded." is shown.
     - expect: The code field is cleared.
-  3. Reload the page.
-    - expect: The points went up by exactly the event's attendance points.
-  4. Enter the same code again and click Check in.
-    - expect: "You have already attended this event!" is shown.
+    - expect: Without a reload, the points went up by exactly the event's attendance points.
+  3. Enter the same code again and click Check in.
+    - expect: The alert "You have already attended this event!" is shown.
+  4. Let 5.5 seconds pass on the clock.
+    - expect: The alert is still shown (the first success message's timer must not clear it).
   5. Reload the page.
     - expect: The points did not change again.
 
@@ -46,7 +48,7 @@ The progress card only updates after a reload, so read the points after reloadin
 **Steps:**
   1. Open `/home` and note the points in the progress card.
   2. Enter a code that matches no event and click Check in.
-    - expect: "Oh no! That code didn't work." is shown.
+    - expect: The alert "Oh no! That code didn't work." is shown.
   3. Reload the page.
     - expect: The points did not change.
   4. Enter the created event's correct code and click Check in.

@@ -37,24 +37,30 @@ test.describe("Check in from the home page", () => {
     let startingPoints = 0;
 
     await test.step("open the home page and note the points", async () => {
+      // A fake clock lets the test skip past the success message's 5 second timer.
+      await page.clock.install();
       await page.goto("/home");
       startingPoints = await readPoints(page);
     });
 
     await test.step("check in with the event's code", async () => {
       await card.submit(event.attendanceCode);
-      await expect(page.getByText(`Checked in — ${event.attendancePoints} points awarded.`)).toBeVisible();
+      await expect(page.getByRole("status")).toHaveText(`Checked in — ${event.attendancePoints} points awarded.`);
       await expect(card.codeField).toHaveValue("");
     });
 
-    await test.step("the event's points were added", async () => {
-      await page.reload();
+    await test.step("the progress card shows the new points right away", async () => {
       await expectPoints(page, startingPoints + event.attendancePoints);
     });
 
     await test.step("the same code can't be used twice", async () => {
       await card.submit(event.attendanceCode);
-      await expect(page.getByText("You have already attended this event!")).toBeVisible();
+      await expect(page.getByRole("alert").filter({ hasText: "You have already attended this event!" })).toBeVisible();
+    });
+
+    await test.step("the error stays after the first message's 5 second timer ends", async () => {
+      await page.clock.runFor(5_500);
+      await expect(page.getByRole("alert").filter({ hasText: "You have already attended this event!" })).toBeVisible();
     });
 
     await test.step("no extra points after the second try", async () => {
@@ -76,7 +82,7 @@ test.describe("Check in from the home page", () => {
 
     await test.step("a wrong code shows an error", async () => {
       await card.submit(wrongCode());
-      await expect(page.getByText("Oh no! That code didn't work.")).toBeVisible();
+      await expect(page.getByRole("alert").filter({ hasText: "Oh no! That code didn't work." })).toBeVisible();
     });
 
     await test.step("no points were added", async () => {
@@ -86,7 +92,7 @@ test.describe("Check in from the home page", () => {
 
     await test.step("the member was not checked in, so the correct code still works", async () => {
       await card.submit(event.attendanceCode);
-      await expect(page.getByText(`Checked in — ${event.attendancePoints} points awarded.`)).toBeVisible();
+      await expect(page.getByRole("status")).toHaveText(`Checked in — ${event.attendancePoints} points awarded.`);
     });
   });
 });
