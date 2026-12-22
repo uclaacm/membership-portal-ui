@@ -507,6 +507,7 @@ export default function OfficerDashboard() {
 
       <ApplicationDetailDrawer
         application={selectedApplication}
+        customQuestions={myCommittee?.customQuestions}
         onClose={() => setSelectedApplicationId(null)}
         onApplicationChanged={handleApplicationChanged}
       />

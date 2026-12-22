@@ -1,6 +1,7 @@
 "use client";
 
 import StatusUpdateDropdown from "./StatusUpdateDropdown";
+import sortApplicationResponses from "@/lib/sortApplicationResponses";
 import "@/components/Internship/OfficerDashboard.scss";
 
 const CHOICE_FIELDS = [
@@ -31,7 +32,7 @@ const CHOICE_FIELDS = [
 export default function AdminApplicationDetailDrawer({ application, committees, onClose, onApplicationChanged }) {
   if (!application) return null;
 
-  const committeeLookup = new Map(committees.map((c) => [c.id ?? c._id, c.displayName ?? c.name]));
+  const committeeLookup = new Map(committees.map((c) => [c.id ?? c._id, c]));
 
   const choices = CHOICE_FIELDS
     .map((choice) => ({ ...choice, committeeId: application[choice.committeeField] }))
@@ -99,10 +100,14 @@ export default function AdminApplicationDetailDrawer({ application, committees, 
         </section>
 
         {choices.map((choice) => {
-          const responses = Array.isArray(application[choice.responsesField])
-            ? application[choice.responsesField]
-            : [];
-          const committeeName = committeeLookup.get(choice.committeeId) ?? choice.committeeId;
+          const committee = committeeLookup.get(choice.committeeId);
+          const responses = sortApplicationResponses(
+            Array.isArray(application[choice.responsesField])
+              ? application[choice.responsesField]
+              : [],
+            committee?.customQuestions,
+          );
+          const committeeName = committee?.displayName ?? committee?.name ?? choice.committeeId;
 
           return (
             <section key={choice.rank} className="application-detail-drawer__section">

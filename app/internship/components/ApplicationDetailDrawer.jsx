@@ -1,11 +1,19 @@
 "use client";
 
 import StatusUpdateDropdown from "./StatusUpdateDropdown";
+import sortApplicationResponses from "@/lib/sortApplicationResponses";
 
 const CHOICE_RANK_LABELS = { 1: "1st Choice", 2: "2nd Choice", 3: "3rd Choice" };
 
-export default function ApplicationDetailDrawer({ application, onClose, onApplicationChanged }) {
+export default function ApplicationDetailDrawer({
+  application,
+  customQuestions,
+  onClose,
+  onApplicationChanged,
+}) {
   if (!application) return null;
+
+  const orderedResponses = sortApplicationResponses(application.myResponses, customQuestions);
 
   return (
     <div className="application-detail-drawer__overlay" onClick={onClose}>
@@ -82,11 +90,11 @@ export default function ApplicationDetailDrawer({ application, onClose, onApplic
 
         <section className="application-detail-drawer__section">
           <h4>Committee Responses</h4>
-          {application.myResponses.length === 0 ? (
+          {orderedResponses.length === 0 ? (
             <p className="application-detail-drawer__empty">No responses submitted.</p>
           ) : (
             <dl className="application-detail-drawer__responses">
-              {application.myResponses.map((response) => (
+              {orderedResponses.map((response) => (
                 <div key={response.questionKey}>
                   <dt>{response.question}</dt>
                   <dd>{response.answer}</dd>
